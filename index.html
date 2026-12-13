@@ -129,6 +129,34 @@
   .months .good { color: var(--wood); font-weight: 700; }
   .months .care { color: var(--fire); font-weight: 700; }
 
+  /* 궁합 */
+  .g-sub { font-size: .85rem; color: var(--sub); margin: 0 0 6px; }
+  .score { width: 150px; height: 150px; border-radius: 50%; margin: 6px auto 10px; display: grid; place-items: center;
+    background: conic-gradient(var(--accent) calc(var(--v) * 1%), var(--soft) 0); }
+  .score div { width: 118px; height: 118px; border-radius: 50%; background: #fff; display: grid; place-items: center; text-align: center; }
+  .score b { font-size: 2.6rem; line-height: 1.1; color: var(--accent); }
+  .score span { font-size: .78rem; color: var(--sub); }
+  .grade { text-align: center; font-size: 1.15rem; font-weight: 700; }
+  .grade-d { text-align: center; font-size: .92rem; margin: 4px 0 14px; color: #4a423c; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .pair .pn { font-size: .85rem; font-weight: 700; text-align: center; margin-bottom: 4px; }
+  .mini { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; }
+  .mini div { border-radius: 6px; color: #fff; text-align: center; font-family: "Noto Serif KR", "Batang", serif;
+    font-weight: 700; font-size: 1.05rem; padding: 3px 0; }
+  .mini .x { background: #eee; color: #aaa; }
+  .mini .dm { outline: 2px solid var(--ink); outline-offset: -2px; }
+  .gi { border-top: 1px solid var(--line); padding: 12px 0; }
+  .gi .hd { display: flex; justify-content: space-between; font-weight: 700; font-size: .93rem; }
+  .gi .hd span { color: var(--accent); }
+  .gi .bar { height: 8px; background: var(--soft); border-radius: 4px; margin: 6px 0; overflow: hidden; }
+  .gi .bar i { display: block; height: 100%; background: var(--accent); border-radius: 4px; transition: width .6s ease; }
+  .gi p { margin: 0; font-size: .88rem; color: #4a423c; }
+  .gi .rel { font-size: .8rem; color: var(--sub); }
+  .tipbox { background: var(--soft); border-radius: 12px; padding: 12px 14px; font-size: .9rem; margin-top: 6px; }
+  .tipbox b { color: var(--accent); }
+  .ghost { width: 100%; margin-top: 12px; padding: 11px; font-size: .92rem; background: #fff; border: 1px solid var(--line);
+    border-radius: 12px; cursor: pointer; color: var(--ink); }
+
   .again { width: 100%; padding: 12px; font-size: .95rem; background: #fff; border: 1px solid var(--line); border-radius: 12px;
     cursor: pointer; color: var(--ink); }
   footer { text-align: center; font-size: .75rem; color: var(--sub); margin-top: 20px; }
@@ -184,9 +212,9 @@
   <!-- 결과 -->
   <div id="result" class="hidden">
     <nav class="nav">
-      <a href="#sec-top">요약</a><a href="#sec-pillar">팔자</a><a href="#sec-ohaeng">오행</a><a href="#sec-strength">신강·신약</a>
+      <a href="#sec-gung"><b>궁합 점수</b></a><a href="#sec-top">요약</a><a href="#sec-pillar">팔자</a><a href="#sec-ohaeng">오행</a><a href="#sec-strength">신강·신약</a>
       <a href="#sec-sipsin">십신</a><a href="#sec-ilgan">성격·재물·직업</a><a href="#sec-love">연애·건강</a>
-      <a href="#sec-daeun">대운</a><a href="#sec-2027">2027년</a><a href="#sec-month">월별</a>
+      <a href="#sec-daeun">대운</a><a href="#sec-2027">2027년</a><a href="#sec-month">월별</a><a href="#sec-gung"><b>궁합</b></a>
     </nav>
 
     <div class="card who" id="sec-top">
@@ -261,6 +289,41 @@
       <h2>2027년 월별 운세 <small>양력 기준</small></h2>
       <div class="months" id="months"></div>
       <div class="note">월의 간지는 매달 초(4~8일경) 절기에 바뀌어요. 표는 각 달 15일 기준입니다.</div>
+    </div>
+
+    <div class="card" id="sec-gung">
+      <h2>궁합 보기 <small>상대 사주와 100점 만점으로</small></h2>
+      <div id="gForm">
+        <p class="g-sub">궁합을 볼 상대의 정보를 입력하세요.</p>
+        <label for="pName">상대 이름</label>
+        <input type="text" id="pName" placeholder="상대 이름" maxlength="20">
+        <label>달력</label>
+        <div class="seg">
+          <label><input type="radio" name="pcal" value="solar" checked><span>양력</span></label>
+          <label><input type="radio" name="pcal" value="lunar"><span>음력</span></label>
+        </div>
+        <label class="check hidden" id="pLeapWrap"><input type="checkbox" id="pLeap"> 윤달</label>
+        <label for="pBirth">생년월일</label>
+        <input type="date" id="pBirth" min="1900-01-01" max="2100-12-31" value="1990-01-01">
+        <label for="pHour">태어난 시간</label>
+        <select id="pHour"></select>
+        <label>성별</label>
+        <div class="seg">
+          <label><input type="radio" name="pgender" value="M"><span>남성</span></label>
+          <label><input type="radio" name="pgender" value="F" checked><span>여성</span></label>
+        </div>
+        <button type="button" class="go" id="gGo">궁합 점수 보기</button>
+        <div class="err" id="gErr"></div>
+      </div>
+      <div id="gResult" class="hidden">
+        <div class="score" id="gRing" style="--v:0"><div><div><b id="gScore">0</b><br><span>/ 100점</span></div></div></div>
+        <div class="grade" id="gGrade"></div>
+        <div class="grade-d" id="gGradeD"></div>
+        <div class="pair" id="gPair"></div>
+        <div id="gItems"></div>
+        <div class="tipbox" id="gTip"></div>
+        <button type="button" class="ghost" id="gAgain">다른 사람과 궁합 보기</button>
+      </div>
     </div>
 
     <button class="again" id="again">다시 보기</button>
@@ -527,6 +590,40 @@ const KW_2027 = {
   '정인':'#자격증 #문서운 #귀인'
 };
 
+/* ===================== 궁합 데이터 ===================== */
+const GAN_HAP = {'甲己':'토', '乙庚':'금', '丙辛':'수', '丁壬':'목', '戊癸':'화'};
+const ZHI_LIUHE = ['子丑','寅亥','卯戌','辰酉','巳申','午未'];
+const ZHI_SANHE = ['申子辰','亥卯未','寅午戌','巳酉丑'];
+const ZHI_CHONG = ['子午','丑未','寅申','卯酉','辰戌','巳亥'];
+const ZHI_WONJIN = ['子未','丑午','寅酉','卯申','辰亥','巳戌'];
+const ANIMAL = {'子':'쥐','丑':'소','寅':'호랑이','卯':'토끼','辰':'용','巳':'뱀','午':'말','未':'양','申':'원숭이','酉':'닭','戌':'개','亥':'돼지'};
+
+// 지지 관계 → 일지(배우자궁) 점수 / 띠 점수
+const ZHI_REL = {
+  liuhe:{ko:'육합(六合)', day:25, year:15, t:'서로 끌어당겨 하나로 묶이는 관계예요. 함께 있으면 편안하고 정이 깊어집니다.'},
+  sanhe:{ko:'삼합(三合)', day:22, year:14, t:'같은 방향을 바라보는 동료 같은 관계예요. 목표를 함께 세우면 시너지가 큽니다.'},
+  same:{ko:'같은 글자', day:17, year:11, t:'비슷한 성향이라 서로를 잘 이해해요. 다만 단점도 닮아 부딪힐 때는 같이 고집을 부릴 수 있어요.'},
+  normal:{ko:'무난', day:17, year:11, t:'특별히 끌리거나 부딪히는 작용이 없는 무난한 관계예요. 서로의 노력만큼 깊어집니다.'},
+  wonjin:{ko:'원진(怨嗔)', day:8, year:5, t:'이유 없이 서운하고 미운 감정이 쌓이기 쉬운 관계예요. 작은 불만을 그때그때 대화로 푸는 게 중요해요.'},
+  chong:{ko:'충(沖)', day:5, year:4, t:'서로 정면으로 부딪히는 기운이에요. 자극과 끌림은 강하지만 다툼도 잦을 수 있어 생활 규칙을 미리 정해두면 좋아요.'}
+};
+
+const GRADES = [
+  {min:90, t:'천생연분', d:'하늘이 맺어준 듯 서로를 채워주는 궁합이에요. 함께할수록 운이 커집니다.'},
+  {min:80, t:'아주 좋은 궁합', d:'서로 잘 맞고 함께 있을 때 편안한 관계예요. 작은 배려만 이어가면 오래 갑니다.'},
+  {min:70, t:'좋은 궁합', d:'장점이 단점보다 큰 관계예요. 다른 점을 인정해 주면 더 단단해져요.'},
+  {min:60, t:'무난한 궁합', d:'크게 부딪히지 않는 무난한 관계예요. 함께 만드는 추억과 대화가 궁합을 키웁니다.'},
+  {min:50, t:'노력하면 좋아지는 궁합', d:'성향 차이가 있지만 서로 배울 점도 많아요. 대화와 양보가 핵심입니다.'},
+  {min:0, t:'맞춰가야 하는 궁합', d:'기운의 차이가 큰 편이에요. 차이를 틀림이 아니라 다름으로 받아들이면 오히려 서로를 성장시키는 관계가 됩니다.'}
+];
+
+const G_TIP = {
+  gan:'성격 차이가 있는 편이에요. 상대의 방식을 바꾸려 하기보다 역할을 나누세요. 결정은 한 사람, 실행은 다른 사람이 맡는 식으로요.',
+  day:'생활 궁합에서 부딪힐 수 있어요. 집안일·돈 관리·연락 빈도 같은 생활 규칙을 미리 정해두면 다툼이 크게 줄어요.',
+  year:'가치관과 집안 분위기가 다를 수 있어요. 서로의 가족과 문화를 존중하는 태도가 관계를 지켜줍니다.',
+  el:'서로 부족한 기운을 채워주는 힘이 약한 편이에요. 함께하는 운동·여행·취미로 새로운 기운을 같이 만들어 가세요.'
+};
+
 /* ===================== 계산 함수 ===================== */
 const elOf = ch => (GAN[ch] || ZHI[ch]).el;
 const koOf = ch => (GAN[ch] || ZHI[ch]).ko;
@@ -568,20 +665,28 @@ $('again').addEventListener('click', () => {
   window.scrollTo({top: 0});
 });
 
-function calc() {
+function readInput(px) {
+  // px: '' = 나, 'p' = 상대
+  const id = k => $(px ? px + k.charAt(0).toUpperCase() + k.slice(1) : k);
+  return {
+    name: id('name').value.trim(), date: id('birth').value, hour: id('hour').value,
+    isLunar: pick(px + 'cal') === 'lunar', leap: id('leap').checked, gender: pick(px + 'gender')
+  };
+}
+
+function calc() { return buildSaju(readInput('')); }
+
+function buildSaju(inp) {
   if (typeof Solar === 'undefined') throw new Error('만세력 라이브러리를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.');
-  const name = $('name').value.trim();
-  if (!name) throw new Error('이름을 입력해 주세요.');
-  const d = $('birth').value;
-  if (!d) throw new Error('생년월일을 입력해 주세요.');
-  const [y, m, day] = d.split('-').map(Number);
-  const hasTime = $('hour').value !== '';
-  const h = hasTime ? Number($('hour').value) : 12;   // 시간 모름 → 정오 기준
-  const isLunar = pick('cal') === 'lunar';
-  const leap = isLunar && $('leap').checked;
+  if (!inp.name) throw new Error('이름을 입력해 주세요.');
+  if (!inp.date) throw new Error('생년월일을 입력해 주세요.');
+  const [y, m, day] = inp.date.split('-').map(Number);
+  const hasTime = inp.hour !== '';
+  const h = hasTime ? Number(inp.hour) : 12;   // 시간 모름 → 정오 기준
+  const leap = inp.isLunar && inp.leap;
 
   let solar, lunar;
-  if (isLunar) {
+  if (inp.isLunar) {
     if (day > 30) throw new Error('음력 날짜는 30일까지만 있어요.');
     try { lunar = Lunar.fromYmdHms(y, leap ? -m : m, day, h, 0, 0); }
     catch (ex) { throw new Error(leap ? `${y}년에는 윤${m}월이 없어요.` : '존재하지 않는 음력 날짜예요.'); }
@@ -597,12 +702,45 @@ function calc() {
     {key:'월주', gz: ec.getMonth(), hide: ec.getMonthHideGan(), dishi: ec.getMonthDiShi()},
     {key:'년주', gz: ec.getYear(), hide: ec.getYearHideGan(), dishi: ec.getYearDiShi()}
   ];
-  const gender = pick('gender');
-  const yun = ec.getYun(gender === 'M' ? 1 : 0);
-  return {name, gender, hasTime, solar, lunar, ec, pillars, yun, dayGan: ec.getDayGan()};
+  const yun = ec.getYun(inp.gender === 'M' ? 1 : 0);
+  const r = {name: inp.name, gender: inp.gender, hasTime, solar, lunar, ec, pillars, yun, dayGan: ec.getDayGan()};
+  return Object.assign(r, analyze(r));
 }
 
+// 오행 개수, 신강·신약(간이), 용신(간이)
+function analyze(r) {
+  const meEl = GAN[r.dayGan].el;
+  const cnt = {wood:0, fire:0, earth:0, metal:0, water:0};
+  r.pillars.forEach(p => p.gz && p.gz.split('').forEach(ch => cnt[elOf(ch)]++));
+  // 일간 제외 글자 중 나를 돕는 오행 비율, 월지는 2배
+  let support = 0, all = 0;
+  r.pillars.forEach(p => {
+    if (!p.gz) return;
+    p.gz.split('').forEach((ch, j) => {
+      if (p.me && j === 0) return;
+      const w = (p.key === '월주' && j === 1) ? 2 : 1;
+      all += w;
+      const e = elOf(ch);
+      if (e === meEl || GEN[e] === meEl) support += w;
+    });
+  });
+  const ratio = support / all;
+  const stKey = ratio >= 0.55 ? 'strong' : ratio <= 0.4 ? 'weak' : 'balanced';
+  // 신강 → 식상·재성·관성 중 가장 적은 오행, 신약 → 인성·비겁 중 가장 적은 오행, 중화 → 전체 중 가장 적은 오행
+  const motherEl = EL_ORDER.find(e => GEN[e] === meEl);
+  const ctrlMeEl = EL_ORDER.find(e => CTRL[e] === meEl);
+  const cands = stKey === 'strong' ? [GEN[meEl], CTRL[meEl], ctrlMeEl] : stKey === 'weak' ? [motherEl, meEl] : EL_ORDER.slice();
+  const yong = cands.reduce((a, b) => cnt[b] < cnt[a] ? b : a);
+  return {cnt, ratio, stKey, yong, meEl, motherEl, ctrlMeEl};
+}
+
+let ME = null;
+
 function render(r) {
+  ME = r;
+  $('gResult').classList.add('hidden');
+  $('gForm').classList.remove('hidden');
+  document.querySelector(`input[name=pgender][value=${r.gender === 'M' ? 'F' : 'M'}]`).checked = true;
   const dg = r.dayGan, dInfo = GAN[dg], rd = READING[dg];
 
   /* --- 기본 정보 --- */
@@ -635,8 +773,7 @@ function render(r) {
   $('ilju').innerHTML = `<b>일주 ${dayPillar.gz}(${gzKo(dayPillar.gz)})</b> · 일지 12운성 <b>${dds.ko}</b> — ${dds.t}`;
 
   /* --- 오행 분포 --- */
-  const cnt = {wood:0, fire:0, earth:0, metal:0, water:0};
-  r.pillars.forEach(p => p.gz && p.gz.split('').forEach(ch => cnt[elOf(ch)]++));
+  const {cnt, ratio, stKey, yong, meEl, motherEl, ctrlMeEl} = r;
   const total = Object.values(cnt).reduce((a, b) => a + b, 0);
   const max = Math.max(...Object.values(cnt)), min = Math.min(...Object.values(cnt));
   $('bars').innerHTML = EL_ORDER.map(k => barRow(`${EL[k].ko} ${EL[k].hz}`, cnt[k], total, EL[k].color)).join('');
@@ -648,33 +785,12 @@ function render(r) {
   const tipParts = many.map(k => EL_MANY[k]).concat(few.map(k => EL_TIP[k]));
   $('tip').textContent = tipParts.length ? tipParts.join(' ') : '오행이 비교적 균형 잡혀 있어 큰 치우침 없이 안정적인 흐름이에요.';
 
-  /* --- 신강·신약 (간이: 일간 제외 글자 중 나를 돕는 오행 비율, 월지는 2배) --- */
-  let support = 0, all = 0;
-  r.pillars.forEach((p, i) => {
-    if (!p.gz) return;
-    p.gz.split('').forEach((ch, j) => {
-      if (p.me && j === 0) return;                    // 일간 자신 제외
-      const w = (p.key === '월주' && j === 1) ? 2 : 1; // 월지 가중치
-      all += w;
-      const e = elOf(ch);
-      if (e === dInfo.el || GEN[e] === dInfo.el) support += w;
-    });
-  });
-  const ratio = support / all;
-  const stKey = ratio >= 0.55 ? 'strong' : ratio <= 0.4 ? 'weak' : 'balanced';
+  /* --- 신강·신약 --- */
   $('gaugeDot').style.left = Math.min(96, Math.max(4, ratio * 100)) + '%';
   $('stTitle').textContent = STRENGTH[stKey].t;
   $('stText').textContent = `나를 돕는 기운(같은 오행 + 나를 생하는 오행)이 ${Math.round(ratio * 100)}%예요. ` + STRENGTH[stKey].d;
 
-  // 용신(간이): 신강 → 설기(식상·재성·관성) 중 가장 적은 오행, 신약 → 인성·비겁 중 가장 적은 오행
-  const meEl = dInfo.el;
-  const motherEl = EL_ORDER.find(e => GEN[e] === meEl);
-  const ctrlMeEl = EL_ORDER.find(e => CTRL[e] === meEl);
-  let cands;
-  if (stKey === 'strong') cands = [GEN[meEl], CTRL[meEl], ctrlMeEl];
-  else if (stKey === 'weak') cands = [motherEl, meEl];
-  else cands = EL_ORDER.slice();
-  const yong = cands.reduce((a, b) => cnt[b] < cnt[a] ? b : a);
+  /* --- 용신(간이) --- */
   const why = stKey === 'strong' ? '넘치는 내 기운을 빼서 결과로 바꿔주는' : stKey === 'weak' ? '부족한 내 기운을 채워주는' : '가장 부족해 균형을 맞춰주는';
   $('yongText').innerHTML = `나에게 도움이 되는 오행은 <b style="color:${EL[yong].color}">${EL[yong].ko}(${EL[yong].hz})</b>이에요. ${why} 기운이라 일상에서 가까이하면 좋아요.`;
   const lk = LUCKY[yong];
@@ -770,6 +886,106 @@ function render(r) {
   window.scrollTo({top: 0});
   requestAnimationFrame(() => document.querySelectorAll('.fill').forEach(f => f.style.width = f.dataset.w + '%'));
 }
+
+/* ===================== 궁합 ===================== */
+const hasPair = (list, a, b) => list.includes(a + b) || list.includes(b + a);
+
+function zhiRelation(a, b) {
+  if (a === b) return 'same';
+  if (hasPair(ZHI_LIUHE, a, b)) return 'liuhe';
+  if (ZHI_SANHE.some(g => g.includes(a) && g.includes(b))) return 'sanhe';
+  if (hasPair(ZHI_CHONG, a, b)) return 'chong';
+  if (hasPair(ZHI_WONJIN, a, b)) return 'wonjin';
+  return 'normal';
+}
+
+function ganRelation(a, b, nA, nB) {
+  const ea = GAN[a].el, eb = GAN[b].el;
+  const hap = GAN_HAP[a + b] || GAN_HAP[b + a];
+  if (hap) return {score:30, ko:'천간합(天干合)', t:`두 사람의 일간이 합(合)을 이뤄 ${hap}(으)로 변하는, 서로 강하게 끌리는 인연이에요. 처음 만나도 오래 안 사이처럼 편안함을 느낍니다.`};
+  if (GEN[ea] === eb) return {score:24, ko:'상생(相生)', t:`${nA} 님이 ${nB} 님을 생(生)해 주는 관계예요. ${nA} 님이 챙겨주고 ${nB} 님이 그 힘으로 성장하는 따뜻한 궁합입니다.`};
+  if (GEN[eb] === ea) return {score:24, ko:'상생(相生)', t:`${nB} 님이 ${nA} 님을 생(生)해 주는 관계예요. ${nB} 님이 든든한 버팀목이 되어 주는 따뜻한 궁합입니다.`};
+  if (ea === eb) return {score:18, ko:'비화(比和)', t:'같은 오행끼리 만나 친구처럼 잘 통하는 관계예요. 다만 둘 다 양보하지 않으면 주도권 다툼이 생길 수 있어요.'};
+  const who = CTRL[ea] === eb ? [nA, nB] : [nB, nA];
+  return {score:10, ko:'상극(相剋)', t:`${who[0]} 님의 기운이 ${who[1]} 님을 누르는 관계예요. 끌림은 있어도 한쪽이 답답함을 느끼기 쉬우니 주도권을 번갈아 가지세요.`};
+}
+
+function fillScore(c) { return c >= 3 ? 15 : c === 2 ? 13 : c === 1 ? 10 : 6; }
+
+function compat(A, B) {
+  const aD = A.pillars[1].gz, bD = B.pillars[1].gz, aY = A.pillars[3].gz, bY = B.pillars[3].gz;
+  const gan = ganRelation(aD[0], bD[0], A.name, B.name);
+  const dRel = zhiRelation(aD[1], bD[1]);
+  const yRel = zhiRelation(aY[1], bY[1]);
+  const fA = fillScore(B.cnt[A.yong]), fB = fillScore(A.cnt[B.yong]);
+  const items = [
+    {k:'gan', name:'성격 궁합', sub:'일간 ↔ 일간', max:30, score:gan.score,
+      rel:`${aD[0]}(${koOf(aD[0])}${EL[GAN[aD[0]].el].ko}) ↔ ${bD[0]}(${koOf(bD[0])}${EL[GAN[bD[0]].el].ko}) · ${gan.ko}`, t:gan.t},
+    {k:'day', name:'생활·속궁합', sub:'일지(배우자 자리) ↔ 일지', max:25, score:ZHI_REL[dRel].day,
+      rel:`${aD[1]}(${koOf(aD[1])}) ↔ ${bD[1]}(${koOf(bD[1])}) · ${ZHI_REL[dRel].ko}`, t:ZHI_REL[dRel].t},
+    {k:'year', name:'띠 궁합', sub:'년지 ↔ 년지', max:15, score:ZHI_REL[yRel].year,
+      rel:`${ANIMAL[aY[1]]}띠 ↔ ${ANIMAL[bY[1]]}띠 · ${ZHI_REL[yRel].ko}`, t:ZHI_REL[yRel].t},
+    {k:'el', name:'오행 보완', sub:'서로 필요한 기운을 채워주는지', max:30, score:fA + fB,
+      rel:`${A.name} 님에게 필요한 ${EL[A.yong].ko} → ${B.name} 님에게 ${B.cnt[A.yong]}개 · ${B.name} 님에게 필요한 ${EL[B.yong].ko} → ${A.name} 님에게 ${A.cnt[B.yong]}개`,
+      t: (fA >= 12 && fB >= 12) ? '서로가 서로에게 부족한 기운을 채워주는 이상적인 조합이에요. 함께 있으면 둘 다 운이 올라갑니다.'
+        : (fA >= 12 || fB >= 12) ? `${fA >= fB ? B.name : A.name} 님이 상대에게 부족한 기운을 크게 채워줘요. 한쪽이 더 많이 받는 관계라 고마움을 자주 표현하면 좋아요.`
+        : (fA >= 10 || fB >= 10) ? '서로 부족한 기운을 조금씩 채워주는 관계예요. 함께하는 시간이 쌓일수록 균형이 잡힙니다.'
+        : '서로에게 필요한 기운이 상대에게 적은 편이에요. 각자의 행운 습관을 함께 실천하면 보완할 수 있어요.'}
+  ];
+  const total = Math.max(0, Math.min(100, items.reduce((a, i) => a + i.score, 0)));
+  return {total, items, grade: GRADES.find(g => total >= g.min)};
+}
+
+function miniPillars(r) {
+  return '<div class="mini">' + r.pillars.map(p => {
+    if (!p.gz) return '<div class="x">?</div>';
+    return `<div class="el-${elOf(p.gz[0])}${p.me ? ' dm' : ''}">${p.gz[0]}</div>`;
+  }).join('') + r.pillars.map(p => p.gz ? `<div class="el-${elOf(p.gz[1])}">${p.gz[1]}</div>` : '<div class="x">?</div>').join('') + '</div>';
+}
+
+function renderCompat() {
+  $('gErr').textContent = '';
+  let B;
+  try { B = buildSaju(readInput('p')); }
+  catch (ex) { $('gErr').textContent = ex.message; return; }
+  const A = ME, c = compat(A, B);
+  $('gPair').innerHTML = `<div><div class="pn">${esc(A.name)}</div>${miniPillars(A)}</div><div><div class="pn">${esc(B.name)}</div>${miniPillars(B)}</div>`;
+  $('gGrade').textContent = c.grade.t;
+  $('gGradeD').textContent = c.grade.d;
+  $('gItems').innerHTML = c.items.map(i => `<div class="gi"><div class="hd">${i.name} <span>${i.score} / ${i.max}</span></div>
+    <div class="rel">${i.sub} · ${esc(i.rel)}</div><div class="bar"><i style="width:0" data-w="${i.score / i.max * 100}"></i></div>
+    <p>${esc(i.t)}</p></div>`).join('');
+  const weakest = c.items.reduce((a, b) => (b.score / b.max < a.score / a.max ? b : a));
+  const best = c.items.reduce((a, b) => (b.score / b.max > a.score / a.max ? b : a));
+  $('gTip').innerHTML = `<b>가장 잘 맞는 점</b> ${best.name} (${best.score}/${best.max})<br><b>신경 쓸 점</b> ${weakest.name} — ${G_TIP[weakest.k]}`;
+  $('gForm').classList.add('hidden');
+  $('gResult').classList.remove('hidden');
+  $('sec-gung').scrollIntoView();
+  // 점수 애니메이션
+  let v = 0;
+  const step = () => {
+    v = Math.min(c.total, v + 2);
+    $('gScore').textContent = v;
+    $('gRing').style.setProperty('--v', v);
+    if (v < c.total) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+  requestAnimationFrame(() => document.querySelectorAll('.gi .bar i').forEach(f => f.style.width = f.dataset.w + '%'));
+}
+
+function esc(t) { return String(t).replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch])); }
+
+$('pHour').innerHTML = $('hour').innerHTML;
+document.querySelectorAll('input[name=pcal]').forEach(r => r.addEventListener('change', () => {
+  $('pLeapWrap').classList.toggle('hidden', pick('pcal') !== 'lunar');
+}));
+$('gGo').addEventListener('click', renderCompat);
+$('gAgain').addEventListener('click', () => {
+  $('gResult').classList.add('hidden');
+  $('gForm').classList.remove('hidden');
+  $('pName').value = '';
+  $('pName').focus();
+});
 
 function barRow(label, n, total, color) {
   return `<div class="row"><div class="lb">${label}</div>
