@@ -413,6 +413,7 @@
       <button type="button" class="kakao" id="sKakao">내 사주 카톡 공유</button>
       <button type="button" id="sLink">링크 복사</button>
     </div>
+    <button type="button" class="ghost hidden" id="adminCopy" style="margin-bottom:12px">리포트 원고 복사 (관리자용)</button>
     <button class="again" id="again">다시 보기</button>
   </div>
 
@@ -1809,6 +1810,72 @@ function barRow(label, n, total, color) {
     <div class="track"><div class="fill" style="width:0;background:${color}" data-w="${total ? n / total * 100 : 0}"></div></div>
     <div class="ct">${n}</div></div>`;
 }
+/* ===================== 관리자: 유료 리포트용 원고 복사 (?admin=1) ===================== */
+function plain(html) { const d = document.createElement('div'); d.innerHTML = html; return d.textContent.replace(/\s+\n/g, '\n').trim(); }
+function txt(id) { return ($(id).textContent || '').replace(/\s+/g, ' ').trim(); }
+
+function reportText() {
+  const r = ME, dg = r.dayGan, L = [];
+  const sec = t => L.push('', `■ ${t}`);
+  sec('기본 정보');
+  L.push(`이름: ${r.name} / 성별: ${r.gender === 'M' ? '남' : '여'}`, `출생: ${txt('rMeta')}`);
+  sec('사주팔자 (시·일·월·년)');
+  r.pillars.forEach(p => {
+    if (!p.gz) { L.push(`${p.key}: 모름`); return; }
+    const ds = DISHI[p.dishi];
+    L.push(`${p.key}: ${p.gz}(${gzKo(p.gz)}) · 천간 십신 ${p.me ? '일간(나)' : shishen(dg, p.gz[0])} · 지지 십신 ${shishenZhi(dg, p.gz[1])} · 지장간 ${p.hide.join('')} · 12운성 ${ds ? ds.ko : '-'}`);
+  });
+  L.push(`일주 풀이: ${ILJU[r.pillars[1].gz]}`);
+  sec('오행');
+  L.push(EL_ORDER.map(k => `${EL[k].ko}${r.cnt[k]}`).join(' '), txt('tip'));
+  sec('신강·신약 / 용신');
+  L.push(`${STRENGTH[r.stKey].t} (돕는 기운 ${Math.round(r.ratio * 100)}%)`, `필요한 오행: ${EL[r.yong].ko}(${EL[r.yong].hz}) · 행운의 색 ${LUCKY[r.yong].color} · 숫자 ${LUCKY[r.yong].num} · 방향 ${LUCKY[r.yong].dir}`);
+  sec('십신 분포');
+  L.push(GROUP_ORDER.map(g => `${g}${r.grp[g]}`).join(' '), Object.keys(r.tg).filter(k => r.tg[k]).map(k => `${k}${r.tg[k]}`).join(' '));
+  sec('신살');
+  const ss = findSinsal(r);
+  L.push(ss.length ? ss.map(x => `${x.name}(${x.where.join(',')}): ${SINSAL_INFO[x.name].t}`).join('\n') : '없음');
+  sec(`일간 ${dg}(${GAN[dg].ko}) 기본 해석`);
+  [['성격','tPersonality'],['장점','tStrength'],['보완점','tWeakness'],['재물','tMoney'],['직업','tCareer'],['연애','tLove'],['건강','tHealth'],['조언','tAdvice']]
+    .forEach(([k, id]) => L.push(`${k}: ${txt(id)}`));
+  sec('대운');
+  const nowY = new Date().getFullYear();
+  r.yun.getDaYun().filter(d => d.getGanZhi()).slice(0, 9).forEach(d => {
+    const gz = d.getGanZhi();
+    L.push(`${d.getStartAge()}~${d.getEndAge()}세(${d.getStartYear()}~${d.getEndYear()}) ${gz}(${gzKo(gz)}) 천간 ${shishen(dg, gz[0])} 지지 ${shishenZhi(dg, gz[1])}${nowY >= d.getStartYear() && nowY <= d.getEndYear() ? ' ← 현재' : ''}`);
+  });
+  sec('2027년 정미년');
+  L.push(txt('t2027'), txt('t2027ss'), `키워드: ${txt('t2027kw')}`, `${txt('ttiTitle')}: ${txt('tti2027')}`);
+  sec('2027년 월별');
+  for (let m = 1; m <= 12; m++) {
+    const mgz = Solar.fromYmd(2027, m, 15).getLunar().getMonthInGanZhiExact(), k = shishen(dg, mgz[0]);
+    L.push(`${m}월 ${mgz} 천간 ${k} 지지 ${shishenZhi(dg, mgz[1])}: ${SS[k].mo}`);
+  }
+  THEMES.forEach(t => {
+    const x = themeReport(r, t.k);
+    sec(`테마: ${t.name} (2027년 ${x.sc}점, ${x.vd})`);
+    L.push(x.verdict, ...x.N.map(n => '- ' + n), '2027: ' + plain(x.Y));
+    if (x.D) L.push('대운: ' + plain(x.D));
+    L.push(`좋은 달: ${x.good.map(g => g.m + '월').join(', ')} / 조심할 달: ${x.bad.map(g => g.m + '월').join(', ') || '없음'}`);
+  });
+  if (LAST && !$('gResult').classList.contains('hidden')) {
+    sec(`궁합: ${LAST.A.name} ♥ ${LAST.B.name} ${LAST.c.total}점 (${LAST.c.grade.t})`);
+    L.push(`상대 팔자: ${LAST.B.pillars.map(p => p.gz || '??').join(' ')}`);
+    LAST.c.items.forEach(i => L.push(`${i.name} ${i.score}/${i.max}: ${i.rel} — ${i.t}`));
+    L.push(plain($('gMore').innerHTML).replace(/\n{2,}/g, '\n'));
+  }
+  return L.join('\n').trim();
+}
+
+if (new URLSearchParams(location.search).has('admin')) {
+  $('adminCopy').classList.remove('hidden');
+  $('adminCopy').addEventListener('click', async () => {
+    const t = reportText();
+    try { await navigator.clipboard.writeText(t); toast('리포트 원고를 복사했어요. Claude에 붙여넣으세요.'); }
+    catch (e) { copyText(t); }
+  });
+}
+
 openFromLink();
 </script>
 </body>
