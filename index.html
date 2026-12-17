@@ -41,6 +41,20 @@
   .check { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: .9rem; color: var(--ink); }
   .check input { width: 18px; height: 18px; }
   .hidden { display: none !important; }
+  label small { font-size: .78rem; }
+  .drow { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 8px; }
+  .trow { display: flex; gap: 10px; align-items: center; }
+  .trow input[type=time] { flex: 1; width: auto; padding: 12px; font-size: 1rem; border: 1px solid var(--line); border-radius: 10px;
+    background: #fff; color: var(--ink); font-family: inherit; }
+  .trow input[type=time]:disabled { background: #f3f0eb; color: #aaa; }
+  .trow .check { margin: 0; flex: none; }
+  .adv { margin-top: 14px; border-top: 1px solid var(--line); }
+  .adv p { font-size: .85rem; color: var(--sub); margin: 8px 0 6px; }
+  .adv .seg span { font-size: .85rem; }
+  .sinsal { display: grid; gap: 8px; }
+  .sinsal > div { background: var(--soft); border-radius: 12px; padding: 10px 12px; font-size: .88rem; color: #4a423c; }
+  .sinsal b { color: var(--ink); }
+  .sinsal .where { font-size: .78rem; color: var(--accent); margin-left: 6px; }
   button.go { width: 100%; margin-top: 18px; padding: 14px; font-size: 1.05rem; font-weight: 700; color: #fff;
     background: var(--accent); border: 0; border-radius: 12px; cursor: pointer; }
   .err { color: var(--fire); font-size: .9rem; margin-top: 10px; }
@@ -209,30 +223,28 @@
     <label class="check hidden" id="leapWrap"><input type="checkbox" id="leap"> 윤달</label>
 
     <label for="birth">생년월일</label>
-    <input type="date" id="birth" min="1900-01-01" max="2100-12-31" value="1990-01-01" required>
+    <div class="drow"><select id="birthY" class="selY"></select><select id="birthM" class="selM"></select><select id="birthD" class="selD"></select></div>
 
-    <label for="hour">태어난 시간</label>
-    <select id="hour">
-      <option value="">모름 (시주 제외)</option>
-      <option value="0">자시 子時 (23:30~01:29)</option>
-      <option value="2">축시 丑時 (01:30~03:29)</option>
-      <option value="4">인시 寅時 (03:30~05:29)</option>
-      <option value="6">묘시 卯時 (05:30~07:29)</option>
-      <option value="8">진시 辰時 (07:30~09:29)</option>
-      <option value="10">사시 巳時 (09:30~11:29)</option>
-      <option value="12">오시 午時 (11:30~13:29)</option>
-      <option value="14">미시 未時 (13:30~15:29)</option>
-      <option value="16">신시 申時 (15:30~17:29)</option>
-      <option value="18">유시 酉時 (17:30~19:29)</option>
-      <option value="20">술시 戌時 (19:30~21:29)</option>
-      <option value="22">해시 亥時 (21:30~23:29)</option>
-    </select>
+    <label for="btime">태어난 시각</label>
+    <div class="trow"><input type="time" id="btime" value="12:00"><label class="check"><input type="checkbox" id="noTime"> 모름</label></div>
+
+    <label for="place">태어난 지역 <small>(시간 보정용)</small></label>
+    <select id="place" class="place"></select>
 
     <label>성별</label>
     <div class="seg">
       <label><input type="radio" name="gender" value="M" checked><span>남성</span></label>
       <label><input type="radio" name="gender" value="F"><span>여성</span></label>
     </div>
+
+    <details class="adv"><summary>고급 설정</summary>
+      <p>밤 11시~자정(자시) 출생의 날짜 처리</p>
+      <div class="seg">
+        <label><input type="radio" name="zasi" value="next" checked><span>다음 날로 (기본)</span></label>
+        <label><input type="radio" name="zasi" value="today"><span>당일로 (야자시)</span></label>
+      </div>
+      <p class="note">입력한 시각은 출생 지역의 경도와 당시 표준시·서머타임을 반영해 실제 태양 시각으로 자동 보정돼요.</p>
+    </details>
 
     <button type="submit" class="go">사주 보기</button>
     <div class="err" id="err"></div>
@@ -243,7 +255,7 @@
     <div class="shared-banner hidden" id="sharedBanner"><span>친구가 공유한 결과예요. 나도 사주·궁합을 볼 수 있어요!</span><button type="button" id="mineBtn">내 것 보기</button></div>
     <nav class="nav">
       <a href="#sec-gung"><b>궁합 점수</b></a><a href="#sec-top">요약</a><a href="#sec-pillar">팔자</a><a href="#sec-ohaeng">오행</a><a href="#sec-strength">신강·신약</a>
-      <a href="#sec-sipsin">십신</a><a href="#sec-ilgan">성격·재물·직업</a><a href="#sec-love">연애·건강</a>
+      <a href="#sec-sipsin">십신</a><a href="#sec-sinsal">신살</a><a href="#sec-ilgan">성격·재물·직업</a><a href="#sec-love">연애·건강</a>
       <a href="#sec-daeun">대운</a><a href="#sec-2027">2027년</a><a href="#sec-month">월별</a><a href="#sec-gung"><b>궁합</b></a>
     </nav>
 
@@ -285,6 +297,12 @@
       <div id="ssDetail" style="margin-top:8px"></div>
     </div>
 
+    <div class="card" id="sec-sinsal">
+      <h2>신살 神煞 <small>사주에 숨은 특별한 기운</small></h2>
+      <div class="sinsal" id="sinsal"></div>
+      <div class="note">신살은 참고용 보조 지표예요. 좋은 신살도 나쁜 신살도 쓰기에 따라 달라져요.</div>
+    </div>
+
     <div class="card reading" id="sec-ilgan">
       <h2 id="ilganTitle"></h2>
       <h3>성격</h3><p id="tPersonality"></p>
@@ -313,6 +331,7 @@
       <p id="t2027"></p>
       <h3>올해의 십신</h3><p id="t2027ss"></p>
       <h3>올해 키워드</h3><p id="t2027kw"></p>
+      <h3 id="ttiTitle">띠별 운세</h3><p id="tti2027"></p>
     </div>
 
     <div class="card" id="sec-month">
@@ -334,9 +353,11 @@
         </div>
         <label class="check hidden" id="pLeapWrap"><input type="checkbox" id="pLeap"> 윤달</label>
         <label for="pBirth">생년월일</label>
-        <input type="date" id="pBirth" min="1900-01-01" max="2100-12-31" value="1990-01-01">
-        <label for="pHour">태어난 시간</label>
-        <select id="pHour"></select>
+        <div class="drow"><select id="pBirthY" class="selY"></select><select id="pBirthM" class="selM"></select><select id="pBirthD" class="selD"></select></div>
+        <label for="pBtime">태어난 시각</label>
+        <div class="trow"><input type="time" id="pBtime" value="12:00"><label class="check"><input type="checkbox" id="pNoTime"> 모름</label></div>
+        <label for="pPlace">태어난 지역</label>
+        <select id="pPlace" class="place"></select>
         <label>성별</label>
         <div class="seg">
           <label><input type="radio" name="pgender" value="M"><span>남성</span></label>
@@ -632,6 +653,118 @@ const KW_2027 = {
   '정인':'#자격증 #문서운 #귀인'
 };
 
+/* ===================== 출생 지역 (경도) ===================== */
+const PLACES = [
+  ['서울', 126.98], ['인천', 126.70], ['경기 수원', 127.03], ['강원 춘천', 127.73], ['강원 강릉', 128.90],
+  ['충북 청주', 127.49], ['충남 천안', 127.15], ['대전', 127.38], ['세종', 127.29], ['전북 전주', 127.15],
+  ['광주', 126.85], ['전남 목포', 126.39], ['전남 여수', 127.66], ['대구', 128.60], ['경북 포항', 129.36],
+  ['경북 안동', 128.73], ['울산', 129.31], ['부산', 129.08], ['경남 창원', 128.68], ['제주', 126.53],
+  ['해외·모름 (서울 기준)', 126.98]
+];
+
+/* ===================== 일주 60갑자 ===================== */
+const ILJU = {
+  '甲子':'물 위에 선 큰 나무. 학구적이고 기획력이 뛰어나며 윗사람 덕이 있어요. 생각이 많아 실행이 늦어질 수 있어요.',
+  '乙丑':'언 땅에 뿌리내린 꽃. 인내심이 강하고 알뜰해서 결국 재물을 모으는 끈기형이에요.',
+  '丙寅':'숲 위에 뜬 태양. 밝고 진취적이며 리더 기질이 강해 어디서든 주목받아요.',
+  '丁卯':'꽃밭을 비추는 등불. 감수성과 예술성이 뛰어나고 다정하지만 예민한 면이 있어요.',
+  '戊辰':'용이 사는 큰 산. 스케일이 크고 뚝심이 있어 한번 정하면 끝까지 밀어붙여요.',
+  '己巳':'햇볕 받는 밭. 실속 있고 머리 회전이 빨라 공부·자격으로 성공하기 좋아요.',
+  '庚午':'불에 단련되는 쇠. 책임감과 명예욕이 강해 조직에서 인정받는 타입이에요.',
+  '辛未':'흙 속의 보석. 겉은 부드럽고 속은 단단하며 꾸준히 실력을 쌓아 늦게 빛나요.',
+  '壬申':'바위에서 솟는 샘. 머리가 비상하고 활동 범위가 넓어 해외·이동과 인연이 있어요.',
+  '癸酉':'바위틈의 맑은 물. 깔끔하고 원칙적이며 분석력이 뛰어나 전문직에 잘 맞아요.',
+  '甲戌':'메마른 산 위의 나무. 의지가 강하고 재물 감각이 있지만 혼자 있는 시간을 즐겨요.',
+  '乙亥':'물 위의 연꽃. 순수하고 인정이 많아 도움을 잘 받으며 예술·교육에 재능이 있어요.',
+  '丙子':'호수에 비친 태양. 겉은 화려하고 속은 차분해 품위가 있으며 조직에서 신망을 얻어요.',
+  '丁丑':'겨울밤의 화롯불. 조용하지만 끈기가 있고 재물을 차곡차곡 모으는 실속형이에요.',
+  '戊寅':'호랑이가 사는 산. 카리스마와 추진력이 강하고 도전 정신으로 큰일을 벌여요.',
+  '己卯':'새싹이 돋는 밭. 섬세하고 부지런하지만 예민해서 스트레스 관리가 필요해요.',
+  '庚辰':'용이 품은 쇠. 강한 결단력과 승부욕으로 큰 무대에서 힘을 발휘해요.',
+  '辛巳':'불빛에 빛나는 보석. 세련되고 명예를 중시하며 남에게 보이는 일에서 성공해요.',
+  '壬午':'불을 만난 물. 열정과 지혜를 함께 가져 재물 감각이 좋고 이성에게 인기가 있어요.',
+  '癸未':'메마른 땅에 내리는 비. 헌신적이고 봉사 정신이 강하지만 속앓이를 하기 쉬워요.',
+  '甲申':'바위 위의 나무. 시련 속에서 단련되는 타입으로 위기 대처 능력이 뛰어나요.',
+  '乙酉':'가위 앞의 꽃. 예민하고 날카로운 감각으로 디자인·미용·정밀한 일에서 두각을 나타내요.',
+  '丙戌':'노을 지는 태양. 의리 있고 따뜻하며 철학·예술적인 깊이가 있어요.',
+  '丁亥':'물 위의 등불. 직관과 영감이 뛰어나고 귀인의 도움이 많은 인복 있는 일주예요.',
+  '戊子':'물을 품은 산. 재물 복이 있고 실속을 챙기며 배우자 덕이 있는 편이에요.',
+  '己丑':'겨울 들판. 묵묵하고 인내심이 강해 오래 버티는 일에서 결국 이기는 타입이에요.',
+  '庚寅':'숲을 베는 도끼. 개척 정신과 추진력이 강해 사업·영업에서 기회를 잡아요.',
+  '辛卯':'꽃을 다듬는 가위. 섬세한 손재주와 날카로운 판단력으로 재물을 만들어요.',
+  '壬辰':'바다 속의 용. 스케일이 크고 야망이 있어 리더나 사업가로 크게 될 그릇이에요.',
+  '癸巳':'햇살 속의 이슬. 총명하고 재치 있으며 재물과 명예를 함께 얻을 기회가 많아요.',
+  '甲午':'불타는 나무. 표현력과 열정이 넘쳐 말·글·무대에서 재능을 꽃피워요.',
+  '乙未':'마른 땅의 풀. 생활력이 강하고 끈질기며 재물을 알뜰하게 모아요.',
+  '丙申':'쇠를 비추는 태양. 재치 있고 사교적이며 돈이 되는 활동 범위가 넓어요.',
+  '丁酉':'보석을 비추는 촛불. 섬세하고 귀티가 나며 재물 복과 미적 감각을 함께 가졌어요.',
+  '戊戌':'겹쳐진 큰 산. 신념이 강한 우두머리 기질로 큰 조직을 이끌 힘이 있어요.',
+  '己亥':'물기 머금은 밭. 온화하고 실속 있으며 재물이 꾸준히 들어오는 일주예요.',
+  '庚子':'차가운 물 속의 쇠. 냉철하고 두뇌가 명석해 기술·연구·분석 분야에서 빛나요.',
+  '辛丑':'흙 속에 묻힌 보석. 인내와 저축의 일주로 시간이 지날수록 가치가 올라가요.',
+  '壬寅':'숲을 키우는 강물. 아이디어와 표현력이 뛰어나고 남을 가르치는 재능이 있어요.',
+  '癸卯':'꽃을 적시는 봄비. 다정하고 감성적이며 창작·교육·서비스 분야에 잘 맞아요.',
+  '甲辰':'기름진 땅의 큰 나무. 재물 기반이 튼튼하고 사업 수완이 있어요.',
+  '乙巳':'햇살 받은 꽃. 화려하고 말솜씨가 좋아 사람을 끌어당기는 매력이 있어요.',
+  '丙午':'한여름의 태양. 에너지와 자존심이 최고조인 일주로 강한 리더십을 가졌어요.',
+  '丁未':'따뜻한 대지의 불. 정이 많고 헌신적이며 예술·요리·돌봄 분야에 재능이 있어요.',
+  '戊申':'광물을 품은 산. 다재다능하고 활동적이라 여러 분야에서 재능을 발휘해요.',
+  '己酉':'곡식을 거두는 가을 밭. 꼼꼼하고 손재주가 좋아 전문 기술로 성공해요.',
+  '庚戌':'산 속의 쇠. 의리와 원칙이 강하고 승부사 기질이 뚜렷해요.',
+  '辛亥':'물에 씻긴 보석. 맑고 총명하며 말과 글로 재능을 드러내요.',
+  '壬子':'깊은 겨울 바다. 지혜롭고 속이 깊지만 고집이 강해 혼자 결정하는 편이에요.',
+  '癸丑':'얼어붙은 땅의 물. 인내심과 집념이 강해 오래 걸리는 일을 끝내 이뤄요.',
+  '甲寅':'울창한 숲. 독립심과 자존심이 강하고 스스로 길을 개척하는 리더형이에요.',
+  '乙卯':'봄 들판의 꽃. 유연하고 생명력이 강하며 사람들과 어울리는 능력이 뛰어나요.',
+  '丙辰':'비옥한 땅 위의 태양. 베푸는 걸 좋아하고 표현력이 풍부해 인기가 많아요.',
+  '丁巳':'타오르는 불꽃. 열정과 집중력이 강하고 경쟁에서 지지 않으려는 기질이 있어요.',
+  '戊午':'불을 품은 화산. 에너지가 폭발적이고 의지가 강하지만 감정 조절이 과제예요.',
+  '己未':'한여름 들판. 고집 있고 독립적이며 자기만의 영역을 지키는 힘이 강해요.',
+  '庚申':'단단한 바위. 강직하고 결단력이 탁월해 어려운 일을 해결하는 해결사예요.',
+  '辛酉':'순수한 보석. 자존심과 완벽주의가 강하고 전문 분야에서 최고를 추구해요.',
+  '壬戌':'산에 막힌 큰 물. 카리스마와 통솔력이 강하고 위기에서 빛나는 승부사예요.',
+  '癸亥':'끝없는 큰 바다. 포용력과 직관이 뛰어나고 생각의 깊이가 남다른 일주예요.'
+};
+
+/* ===================== 띠별 2027년(丁未年) 운세 ===================== */
+const TTI_2027 = {
+  '子':{rel:'원진', t:'양띠 해와 원진(怨嗔) 관계예요. 이유 없이 서운한 일이 생기기 쉬우니 인간관계에서 말 한마디를 아끼세요. 대신 혼자 실력을 쌓는 내실의 해로 쓰면 좋아요.'},
+  '丑':{rel:'충', t:'양띠 해와 정면으로 부딪히는 충(沖)의 해예요. 이사·이직·이동 같은 변화가 크게 찾아오는데, 준비된 변화라면 오히려 기회예요. 계약서와 건강은 꼼꼼히 챙기세요.'},
+  '寅':{rel:'무난', t:'큰 충돌 없이 무난한 해예요. 새로 시작할 일을 준비하고 기반을 다지기 좋으며, 꾸준함이 하반기 성과로 돌아와요.'},
+  '卯':{rel:'삼합', t:'해묘미(亥卯未) 삼합으로 양띠 해와 손발이 잘 맞아요. 협력운과 귀인운이 좋아 팀 프로젝트, 동업, 모임에서 좋은 결과가 나요.'},
+  '辰':{rel:'무난', t:'흐름을 정비하는 해예요. 크게 벌이기보다 실속을 챙기고, 미뤄둔 일을 정리하면 다음 해에 크게 도약할 수 있어요.'},
+  '巳':{rel:'무난', t:'활동성이 살아나는 해예요. 표현하고 알리는 일, 사람을 만나는 일에서 기회가 생겨요. 무리한 일정만 조심하세요.'},
+  '午':{rel:'육합', t:'오미(午未) 육합으로 양띠 해와 가장 잘 맞는 띠예요. 인연운이 특히 좋아 연애·결혼·좋은 파트너를 만나기 쉽고, 하는 일에 도움의 손길이 따라요.'},
+  '未':{rel:'본명년', t:'내 띠의 해(본명년)예요. 존재감이 커지고 주목받는 일이 많지만, 그만큼 부담과 과욕도 따라와요. 건강검진을 챙기고 큰 투자는 신중하게 하세요.'},
+  '申':{rel:'무난', t:'재능을 발휘하기 좋은 해예요. 아이디어가 많아지고 손재주·기술로 성과를 내기 좋아요. 시작한 일은 끝까지 마무리하세요.'},
+  '酉':{rel:'무난', t:'안정적으로 흘러가는 해예요. 꾸준한 수입과 관계를 지키는 데 집중하면 실속 있는 한 해가 돼요.'},
+  '戌':{rel:'형', t:'축술미(丑戌未) 형(刑)의 기운이 있어 갈등이나 문서·법적 문제가 생길 수 있어요. 계약과 서류는 두 번 확인하고, 감정적인 말다툼은 피하세요.'},
+  '亥':{rel:'삼합', t:'해묘미(亥卯未) 삼합으로 협력운이 좋은 해예요. 주변의 도움으로 재물과 기회가 들어오니 인맥을 넓히고 함께하는 일을 늘리세요.'}
+};
+
+/* ===================== 신살 ===================== */
+const SANHE_GROUP = {'申':'水','子':'水','辰':'水','寅':'火','午':'火','戌':'火','巳':'金','酉':'金','丑':'金','亥':'木','卯':'木','未':'木'};
+const DOHWA = {'水':'酉','火':'卯','金':'午','木':'子'};
+const YEOKMA = {'水':'寅','火':'申','金':'亥','木':'巳'};
+const HWAGAE = {'水':'辰','火':'戌','金':'丑','木':'未'};
+const CHEONEUL = {'甲':'丑未','戊':'丑未','庚':'丑未','乙':'子申','己':'子申','丙':'亥酉','丁':'亥酉','辛':'寅午','壬':'巳卯','癸':'巳卯'};
+const MUNCHANG = {'甲':'巳','乙':'午','丙':'申','丁':'酉','戊':'申','己':'酉','庚':'亥','辛':'子','壬':'寅','癸':'卯'};
+const YANGIN = {'甲':'卯','丙':'午','戊':'午','庚':'酉','壬':'子'};
+const HONGYEOM = {'甲':'午','乙':'午','丙':'寅','丁':'未','戊':'辰','己':'辰','庚':'戌','辛':'酉','壬':'子','癸':'申'};
+const BAEKHO = ['甲辰','乙未','丙戌','丁丑','戊辰','壬戌','癸丑'];
+const GOEGANG = ['庚辰','庚戌','壬辰','壬戌','戊戌'];
+const SINSAL_INFO = {
+  '천을귀인':{hz:'天乙貴人', t:'가장 좋은 길신이에요. 어려울 때 도와주는 귀인이 나타나고 위기를 잘 넘겨요.'},
+  '문창귀인':{hz:'文昌貴人', t:'총명함과 학문의 별이에요. 공부·시험·글쓰기에 재능이 있고 말과 글로 인정받아요.'},
+  '도화살':{hz:'桃花煞', t:'매력과 인기의 별이에요. 사람을 끌어당기는 힘이 있어 연예·영업·서비스·SNS에 유리해요. 이성 문제만 깔끔하게 하세요.'},
+  '홍염살':{hz:'紅艶煞', t:'은은한 색기와 매력의 별이에요. 분위기 있는 매력으로 이성에게 인기가 많고 예술적 감각이 있어요.'},
+  '역마살':{hz:'驛馬煞', t:'이동과 변화의 별이에요. 한곳에 머물기보다 여행·출장·해외·무역·유통처럼 움직이는 일에서 운이 열려요.'},
+  '화개살':{hz:'華蓋煞', t:'예술·종교·학문의 별이에요. 혼자 깊이 파고드는 집중력과 창작 재능이 있지만 외로움을 탈 수 있어요.'},
+  '양인살':{hz:'羊刃煞', t:'강한 칼의 기운이에요. 추진력과 승부욕이 대단해 군경·의료·스포츠·전문직에서 빛나지만 성급함은 조심하세요.'},
+  '백호살':{hz:'白虎煞', t:'강한 에너지의 별이에요. 기질이 세고 추진력이 강해 큰일을 해내지만, 건강과 안전사고에 신경 쓰세요.'},
+  '괴강살':{hz:'魁罡煞', t:'우두머리의 별이에요. 카리스마와 결단력이 강해 리더로 크게 성공할 수 있지만 고집이 세다는 말을 들어요.'}
+};
+
 /* ===================== 궁합 데이터 ===================== */
 const GAN_HAP = {'甲己':'토', '乙庚':'금', '丙辛':'수', '丁壬':'목', '戊癸':'화'};
 const ZHI_LIUHE = ['子丑','寅亥','卯戌','辰酉','巳申','午未'];
@@ -750,7 +883,8 @@ function readInput(px) {
   // px: '' = 나, 'p' = 상대
   const id = k => $(px ? px + k.charAt(0).toUpperCase() + k.slice(1) : k);
   return {
-    name: id('name').value.trim(), date: id('birth').value, hour: id('hour').value,
+    name: id('name').value.trim(), date: [id('birthY').value, id('birthM').value, id('birthD').value].join('-'),
+    time: id('noTime').checked ? '' : id('btime').value, place: Number(id('place').value) || 0,
     isLunar: pick(px + 'cal') === 'lunar', leap: id('leap').checked, gender: pick(px + 'gender')
   };
 }
@@ -761,22 +895,36 @@ function buildSaju(inp) {
   if (typeof Solar === 'undefined') throw new Error('만세력 라이브러리를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.');
   if (!inp.name) throw new Error('이름을 입력해 주세요.');
   if (!inp.date) throw new Error('생년월일을 입력해 주세요.');
-  const [y, m, day] = inp.date.split('-').map(Number);
-  const hasTime = inp.hour !== '';
-  const h = hasTime ? Number(inp.hour) : 12;   // 시간 모름 → 정오 기준
+  let [y, m, day] = inp.date.split('-').map(Number);
+  const hasTime = !!inp.time;
   const leap = inp.isLunar && inp.leap;
 
-  let solar, lunar;
+  // 음력이면 양력 날짜로 바꿈
   if (inp.isLunar) {
     if (day > 30) throw new Error('음력 날짜는 30일까지만 있어요.');
-    try { lunar = Lunar.fromYmdHms(y, leap ? -m : m, day, h, 0, 0); }
+    let sd;
+    try { sd = Lunar.fromYmd(y, leap ? -m : m, day).getSolar(); }
     catch (ex) { throw new Error(leap ? `${y}년에는 윤${m}월이 없어요.` : '존재하지 않는 음력 날짜예요.'); }
-    solar = lunar.getSolar();
-  } else {
-    solar = Solar.fromYmdHms(y, m, day, h, 0, 0);
-    lunar = solar.getLunar();
+    if (sd.getLunar().getDay() !== day) throw new Error('존재하지 않는 음력 날짜예요. (그 달은 29일까지예요)');
+    [y, m, day] = [sd.getYear(), sd.getMonth(), sd.getDay()];
   }
+
+  if (!inp.isLunar) {
+    const chk = new Date(Date.UTC(y, m - 1, day));
+    if (chk.getUTCMonth() !== m - 1) throw new Error(`${y}년 ${m}월에는 ${day}일이 없어요.`);
+  }
+  let solar, tinfo = null;
+  if (hasTime) {
+    const [hh, mi] = inp.time.split(':').map(Number);
+    tinfo = toSolarTime(y, m, day, hh, mi, PLACES[inp.place] ? PLACES[inp.place][1] : 126.98);
+    solar = Solar.fromYmdHms(tinfo.Y, tinfo.M, tinfo.D, tinfo.h, tinfo.mi, 0);
+    tinfo.clock = inp.time; tinfo.place = (PLACES[inp.place] || PLACES[0])[0];
+  } else {
+    solar = Solar.fromYmdHms(y, m, day, 12, 0, 0);   // 시간 모름 → 정오 기준
+  }
+  const lunar = solar.getLunar();
   const ec = lunar.getEightChar();
+  ec.setSect(pick('zasi') === 'today' ? 2 : 1);   // 1: 23시 이후 다음 날 일주, 2: 야자시(당일)
   const pillars = [
     {key:'시주', gz: hasTime ? ec.getTime() : null, hide: hasTime ? ec.getTimeHideGan() : [], dishi: hasTime ? ec.getTimeDiShi() : ''},
     {key:'일주', gz: ec.getDay(), hide: ec.getDayHideGan(), dishi: ec.getDayDiShi(), me: true},
@@ -784,8 +932,30 @@ function buildSaju(inp) {
     {key:'년주', gz: ec.getYear(), hide: ec.getYearHideGan(), dishi: ec.getYearDiShi()}
   ];
   const yun = ec.getYun(inp.gender === 'M' ? 1 : 0);
-  const r = {name: inp.name, gender: inp.gender, hasTime, solar, lunar, ec, pillars, yun, dayGan: ec.getDayGan()};
+  const r = {name: inp.name, gender: inp.gender, hasTime, tinfo, inputDate: inp.date, isLunarInput: inp.isLunar, leapInput: leap,
+    solar, lunar, ec, pillars, yun, dayGan: ec.getDayGan()};
   return Object.assign(r, analyze(r));
+}
+
+// 한국 시계 시각 → 그 지역의 평균 태양시 (당시 표준시·서머타임 자동 반영)
+function seoulOffsetMin(utcMs) {
+  try {
+    const t = new Intl.DateTimeFormat('en-US', {timeZone: 'Asia/Seoul', timeZoneName: 'longOffset'}).format(new Date(utcMs));
+    const mt = t.match(/GMT([+-])(\d{2}):?(\d{2})?/);
+    if (mt) return (mt[1] === '-' ? -1 : 1) * (Number(mt[2]) * 60 + Number(mt[3] || 0));
+  } catch (e) {}
+  return 540;   // 지원 안 되는 브라우저: UTC+9
+}
+function toSolarTime(Y, M, D, h, mi, lon) {
+  const wall = Date.UTC(Y, M - 1, D, h, mi);
+  let off = seoulOffsetMin(wall - 540 * 60000);
+  off = seoulOffsetMin(wall - off * 60000);
+  const utc = wall - off * 60000;
+  const solarMs = utc + lon * 4 * 60000;           // 경도 1도 = 4분
+  const d = new Date(solarMs);
+  const diff = Math.round((solarMs - wall) / 60000);
+  return {Y: d.getUTCFullYear(), M: d.getUTCMonth() + 1, D: d.getUTCDate(), h: d.getUTCHours(), mi: d.getUTCMinutes(),
+    diff, offset: off, dst: off === 600 || off === 570};
 }
 
 // 오행 개수, 신강·신약(간이), 용신(간이)
@@ -815,6 +985,32 @@ function analyze(r) {
   return {cnt, ratio, stKey, yong, meEl, motherEl, ctrlMeEl};
 }
 
+function findSinsal(r) {
+  const found = {};
+  const add = (name, where) => { (found[name] = found[name] || []); if (!found[name].includes(where)) found[name].push(where); };
+  const dg = r.dayGan;
+  const P = r.pillars.filter(p => p.gz);
+  const yz = r.pillars[3].gz[1], dz = r.pillars[1].gz[1];
+  P.forEach(p => {
+    const z = p.gz[1], pos = p.key.charAt(0) + '지';
+    [yz, dz].forEach((base, bi) => {
+      const g = SANHE_GROUP[base];
+      if (p.key === (bi ? '일주' : '년주')) return;   // 기준 글자 자신은 제외
+      if (DOHWA[g] === z) add('도화살', pos);
+      if (YEOKMA[g] === z) add('역마살', pos);
+      if (HWAGAE[g] === z) add('화개살', pos);
+    });
+    if (CHEONEUL[dg].includes(z)) add('천을귀인', pos);
+    if (MUNCHANG[dg] === z) add('문창귀인', pos);
+    if (YANGIN[dg] === z) add('양인살', pos);
+    if (HONGYEOM[dg] === z) add('홍염살', pos);
+    if (BAEKHO.includes(p.gz)) add('백호살', p.key);
+  });
+  if (GOEGANG.includes(r.pillars[1].gz)) add('괴강살', '일주');
+  const order = ['천을귀인','문창귀인','도화살','홍염살','역마살','화개살','양인살','백호살','괴강살'];
+  return order.filter(n => found[n]).map(n => ({name: n, where: found[n]}));
+}
+
 let ME = null;
 
 function render(r) {
@@ -827,8 +1023,15 @@ function render(r) {
   /* --- 기본 정보 --- */
   $('rName').textContent = `${r.name} 님 (${r.gender === 'M' ? '건명 乾命' : '곤명 坤命'})`;
   const s = r.solar, l = r.lunar;
-  const lunarStr = `음력 ${l.getYear()}.${Math.abs(l.getMonth())}.${l.getDay()}${l.getMonth() < 0 ? '(윤)' : ''}`;
-  $('rMeta').textContent = `양력 ${s.getYear()}.${s.getMonth()}.${s.getDay()} · ${lunarStr} · ${r.hasTime ? $('hour').selectedOptions[0].text.split(' (')[0] : '시간 모름'}`;
+  const [iy, im, id_] = r.inputDate.split('-').map(Number);
+  const born = r.isLunarInput ? `음력 ${iy}.${im}.${id_}${r.leapInput ? '(윤)' : ''}` : `양력 ${iy}.${im}.${id_}`;
+  const pad = n => String(n).padStart(2, '0');
+  let timeStr = '시간 모름';
+  if (r.tinfo) {
+    const t = r.tinfo;
+    timeStr = `${t.clock} (${t.place}) → 보정 ${pad(t.h)}:${pad(t.mi)}`;
+  }
+  $('rMeta').textContent = `${born} · ${timeStr}`;
 
   /* --- 팔자 표 --- */
   $('pillars').innerHTML = r.pillars.map(p => {
@@ -848,10 +1051,16 @@ function render(r) {
   }).join('');
   const readHangul = r.pillars.filter(p => p.gz).map(p => gzKo(p.gz)).reverse().join(' ');
   $('pNote').textContent = `한글(년·월·일·시 순): ${readHangul} · 표는 오른쪽 년주부터 읽어요. 위아래 빨간 글씨는 나(일간) 기준 십신이에요.`
-    + (r.hasTime ? '' : ' 시간을 몰라 시주는 빼고 6글자로 봤어요.');
+    + (r.hasTime ? '' : ' 시간을 몰라 시주는 빼고 6글자로 봤어요.')
+    + (r.tinfo ? ` 출생 시각은 ${r.tinfo.place} 경도 기준 태양시로 ${r.tinfo.diff > 0 ? '+' : ''}${r.tinfo.diff}분 보정했어요${r.tinfo.dst ? ' (당시 서머타임 1시간 포함)' : ''}.` : '');
   const dayPillar = r.pillars[1];
   const dds = DISHI[dayPillar.dishi];
-  $('ilju').innerHTML = `<b>일주 ${dayPillar.gz}(${gzKo(dayPillar.gz)})</b> · 일지 12운성 <b>${dds.ko}</b> — ${dds.t}`;
+  $('ilju').innerHTML = `<b>일주 ${dayPillar.gz}(${gzKo(dayPillar.gz)})</b> — ${ILJU[dayPillar.gz]}<br><br>일지 12운성 <b>${dds.ko}</b> — ${dds.t}`;
+
+  /* --- 신살 --- */
+  const ss = findSinsal(r);
+  $('sinsal').innerHTML = ss.length ? ss.map(x => `<div><b>${x.name} ${SINSAL_INFO[x.name].hz}</b><span class="where">${x.where.join(', ')}</span><br>${SINSAL_INFO[x.name].t}</div>`).join('')
+    : '<div>눈에 띄는 신살이 없는 담백한 사주예요. 특별한 굴곡 없이 노력한 만큼 결과가 나오는 타입이에요.</div>';
 
   /* --- 오행 분포 --- */
   const {cnt, ratio, stKey, yong, meEl, motherEl, ctrlMeEl} = r;
@@ -945,6 +1154,9 @@ function render(r) {
   $('t2027ss').textContent = `2027년 천간 丁은 나에게 ${ss27}, 지지 未는 ${ss27z}이에요. ${SS[ss27].du}`
     + (yong === 'fire' || yong === 'earth' ? ` 올해의 화·토 기운이 나에게 필요한 ${EL[yong].ko} 기운과 맞아 전반적으로 순풍이에요.` : '');
   $('t2027kw').textContent = KW_2027[ss27];
+  const yz = r.pillars[3].gz[1];
+  $('ttiTitle').textContent = `띠별 운세 · ${ANIMAL[yz]}띠 (${TTI_2027[yz].rel})`;
+  $('tti2027').textContent = TTI_2027[yz].t + ' 띠는 입춘(2월 4일경) 기준이라 1~2월 초 출생이면 전년도 띠일 수 있어요.';
 
   /* --- 2027년 월별 --- */
   let mHtml = '';
@@ -1118,7 +1330,12 @@ function renderCompat() {
 
 function esc(t) { return String(t).replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch])); }
 
-$('pHour').innerHTML = $('hour').innerHTML;
+const opts = (a, b, sfx, sel) => Array.from({length: b - a + 1}, (_, i) => a + i).map(v => `<option value="${v}"${v === sel ? ' selected' : ''}>${v}${sfx}</option>`).join('');
+document.querySelectorAll('.selY').forEach(e => e.innerHTML = opts(1920, 2026, '년', 1990));
+document.querySelectorAll('.selM').forEach(e => e.innerHTML = opts(1, 12, '월', 1));
+document.querySelectorAll('.selD').forEach(e => e.innerHTML = opts(1, 31, '일', 1));
+document.querySelectorAll('.place').forEach(sel => sel.innerHTML = PLACES.map((p, i) => `<option value="${i}">${p[0]}</option>`).join(''));
+[['noTime', 'btime'], ['pNoTime', 'pBtime']].forEach(([c, t]) => $(c).addEventListener('change', () => $(t).disabled = $(c).checked));
 document.querySelectorAll('input[name=pcal]').forEach(r => r.addEventListener('change', () => {
   $('pLeapWrap').classList.toggle('hidden', pick('pcal') !== 'lunar');
 }));
@@ -1138,11 +1355,13 @@ function toast(msg) {
 
 // 입력값을 링크에 담기: 이름|yyyy-mm-dd|시|s/l|윤(0/1)|M/F
 function packInput(inp) {
-  return [inp.name, inp.date, inp.hour, inp.isLunar ? 'l' : 's', inp.leap ? 1 : 0, inp.gender].join('|');
+  return [inp.name, inp.date, inp.time, inp.isLunar ? 'l' : 's', inp.leap ? 1 : 0, inp.gender, inp.place].join('|');
 }
 function unpackInput(str) {
-  const [name, date, hour, cal, leap, gender] = str.split('|');
-  return {name, date, hour: hour || '', isLunar: cal === 'l', leap: leap === '1', gender: gender === 'F' ? 'F' : 'M'};
+  const [name, date, t, cal, leap, gender, place] = str.split('|');
+  // 예전 링크(시진 숫자)는 그 시진의 가운데 시각으로 바꿈
+  const time = !t ? '' : t.includes(':') ? t : String(Number(t)).padStart(2, '0') + ':30';
+  return {name, date, time, place: Number(place) || 0, isLunar: cal === 'l', leap: leap === '1', gender: gender === 'F' ? 'F' : 'M'};
 }
 function shareUrl(withPartner) {
   const u = new URL(SITE_URL);
@@ -1152,7 +1371,9 @@ function shareUrl(withPartner) {
 }
 function fillInput(px, inp) {
   const id = k => $(px ? px + k.charAt(0).toUpperCase() + k.slice(1) : k);
-  id('name').value = inp.name; id('birth').value = inp.date; id('hour').value = inp.hour; id('leap').checked = inp.leap;
+  const [dy, dm, dd] = inp.date.split('-').map(Number);
+  id('name').value = inp.name; id('birthY').value = dy; id('birthM').value = dm; id('birthD').value = dd; id('leap').checked = inp.leap;
+  id('noTime').checked = !inp.time; id('btime').value = inp.time || '12:00'; id('btime').disabled = !inp.time; id('place').value = inp.place;
   document.querySelector(`input[name=${px}cal][value=${inp.isLunar ? 'lunar' : 'solar'}]`).checked = true;
   document.querySelector(`input[name=${px}gender][value=${inp.gender}]`).checked = true;
   $(px ? 'pLeapWrap' : 'leapWrap').classList.toggle('hidden', !inp.isLunar);
