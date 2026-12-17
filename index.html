@@ -679,13 +679,49 @@ const KW_2027 = {
 };
 
 /* ===================== 출생 지역 (경도) ===================== */
-const PLACES = [
-  ['서울', 126.98], ['인천', 126.70], ['경기 수원', 127.03], ['강원 춘천', 127.73], ['강원 강릉', 128.90],
-  ['충북 청주', 127.49], ['충남 천안', 127.15], ['대전', 127.38], ['세종', 127.29], ['전북 전주', 127.15],
-  ['광주', 126.85], ['전남 목포', 126.39], ['전남 여수', 127.66], ['대구', 128.60], ['경북 포항', 129.36],
-  ['경북 안동', 128.73], ['울산', 129.31], ['부산', 129.08], ['경남 창원', 128.68], ['제주', 126.53],
-  ['해외·모름 (서울 기준)', 126.98]
+// [시·도, [[시·군, 경도], ...]] — 경도는 시청·군청 기준 근사값
+const PLACE_GROUPS = [
+  ['특별·광역시', [['서울', 126.98], ['부산', 129.08], ['대구', 128.60], ['인천', 126.70], ['광주', 126.85], ['대전', 127.38], ['울산', 129.31], ['세종', 127.29]]],
+  ['경기', [['수원', 127.03], ['성남', 127.13], ['고양', 126.83], ['용인', 127.18], ['부천', 126.78], ['안산', 126.83], ['안양', 126.95], ['남양주', 127.22],
+    ['화성', 126.83], ['평택', 127.11], ['의정부', 127.05], ['시흥', 126.80], ['파주', 126.78], ['김포', 126.72], ['광명', 126.86], ['광주(경기)', 127.26],
+    ['군포', 126.94], ['하남', 127.21], ['오산', 127.08], ['이천', 127.44], ['안성', 127.28], ['구리', 127.13], ['의왕', 126.97], ['포천', 127.20],
+    ['양주', 127.05], ['여주', 127.64], ['동두천', 127.06], ['과천', 126.99], ['가평', 127.51], ['양평', 127.49], ['연천', 127.07]]],
+  ['강원', [['춘천', 127.73], ['원주', 127.92], ['강릉', 128.90], ['동해', 129.11], ['태백', 128.99], ['속초', 128.59], ['삼척', 129.17], ['홍천', 127.89],
+    ['횡성', 127.98], ['영월', 128.46], ['평창', 128.39], ['정선', 128.66], ['철원', 127.31], ['화천', 127.71], ['양구', 127.99], ['인제', 128.17],
+    ['고성(강원)', 128.47], ['양양', 128.62]]],
+  ['충북', [['청주', 127.49], ['충주', 127.93], ['제천', 128.19], ['보은', 127.73], ['옥천', 127.57], ['영동', 127.78], ['증평', 127.58], ['진천', 127.44],
+    ['괴산', 127.79], ['음성', 127.69], ['단양', 128.37]]],
+  ['충남', [['천안', 127.15], ['공주', 127.12], ['보령', 126.61], ['아산', 127.00], ['서산', 126.45], ['논산', 127.10], ['계룡', 127.25], ['당진', 126.65],
+    ['금산', 127.49], ['부여', 126.91], ['서천', 126.69], ['청양', 126.80], ['홍성', 126.66], ['예산', 126.85], ['태안', 126.30]]],
+  ['전북', [['전주', 127.15], ['군산', 126.74], ['익산', 126.96], ['정읍', 126.86], ['남원', 127.39], ['김제', 126.88], ['완주', 127.16], ['진안', 127.43],
+    ['무주', 127.66], ['장수', 127.52], ['임실', 127.28], ['순창', 127.14], ['고창', 126.70], ['부안', 126.73]]],
+  ['전남', [['목포', 126.39], ['여수', 127.66], ['순천', 127.49], ['나주', 126.71], ['광양', 127.70], ['담양', 126.99], ['곡성', 127.29], ['구례', 127.46],
+    ['고흥', 127.28], ['보성', 127.08], ['화순', 126.99], ['장흥', 126.91], ['강진', 126.77], ['해남', 126.60], ['영암', 126.70], ['무안', 126.48],
+    ['함평', 126.52], ['영광', 126.51], ['장성', 126.78], ['완도', 126.75], ['진도', 126.26], ['신안', 126.35]]],
+  ['경북', [['포항', 129.36], ['경주', 129.22], ['김천', 128.11], ['안동', 128.73], ['구미', 128.34], ['영주', 128.62], ['영천', 128.94], ['상주', 128.16],
+    ['문경', 128.19], ['경산', 128.74], ['의성', 128.70], ['청송', 129.06], ['영양', 129.11], ['영덕', 129.37], ['청도', 128.73], ['고령', 128.26],
+    ['성주', 128.28], ['칠곡', 128.40], ['예천', 128.45], ['봉화', 128.73], ['울진', 129.40], ['울릉', 130.91]]],
+  ['경남', [['창원', 128.68], ['진주', 128.11], ['통영', 128.43], ['사천', 128.06], ['김해', 128.89], ['밀양', 128.75], ['거제', 128.62], ['양산', 129.04],
+    ['의령', 128.26], ['함안', 128.41], ['창녕', 128.49], ['고성(경남)', 128.32], ['남해', 127.89], ['하동', 127.75], ['산청', 127.87], ['함양', 127.73],
+    ['거창', 127.91], ['합천', 128.17]]],
+  ['제주', [['제주시', 126.53], ['서귀포', 126.56]]],
+  ['기타', [['해외·모름 (서울 기준)', 126.98]]]
 ];
+// 저장용 키 → [표시 이름, 경도]
+const PLACE_MAP = {};
+PLACE_GROUPS.forEach(([g, list]) => list.forEach(([c, lon]) => {
+  const label = (g === '특별·광역시' || g === '기타') ? c : `${g} ${c}`;
+  PLACE_MAP[label] = [label, lon];
+}));
+const DEFAULT_PLACE = '서울';
+// 예전 링크(번호로 저장된 지역) 호환
+const OLD_PLACES = ['서울','인천','경기 수원','강원 춘천','강원 강릉','충북 청주','충남 천안','대전','세종','전북 전주','광주','전남 목포',
+  '전남 여수','대구','경북 포항','경북 안동','울산','부산','경남 창원','제주 제주시','해외·모름 (서울 기준)'];
+function placeKey(v) {
+  if (v === undefined || v === null || v === '') return DEFAULT_PLACE;
+  if (/^\d+$/.test(String(v))) return OLD_PLACES[Number(v)] || DEFAULT_PLACE;
+  return PLACE_MAP[v] ? v : DEFAULT_PLACE;
+}
 
 /* ===================== 일주 60갑자 ===================== */
 const ILJU = {
@@ -992,7 +1028,7 @@ function readInput(px) {
   const id = k => $(px ? px + k.charAt(0).toUpperCase() + k.slice(1) : k);
   return {
     name: id('name').value.trim(), date: [id('birthY').value, id('birthM').value, id('birthD').value].join('-'),
-    time: id('noTime').checked ? '' : id('btime').value, place: Number(id('place').value) || 0,
+    time: id('noTime').checked ? '' : id('btime').value, place: placeKey(id('place').value),
     isLunar: pick(px + 'cal') === 'lunar', leap: id('leap').checked, gender: pick(px + 'gender')
   };
 }
@@ -1024,9 +1060,10 @@ function buildSaju(inp) {
   let solar, tinfo = null;
   if (hasTime) {
     const [hh, mi] = inp.time.split(':').map(Number);
-    tinfo = toSolarTime(y, m, day, hh, mi, PLACES[inp.place] ? PLACES[inp.place][1] : 126.98);
+    const pl = PLACE_MAP[placeKey(inp.place)];
+    tinfo = toSolarTime(y, m, day, hh, mi, pl[1]);
     solar = Solar.fromYmdHms(tinfo.Y, tinfo.M, tinfo.D, tinfo.h, tinfo.mi, 0);
-    tinfo.clock = inp.time; tinfo.place = (PLACES[inp.place] || PLACES[0])[0];
+    tinfo.clock = inp.time; tinfo.place = pl[0];
   } else {
     solar = Solar.fromYmdHms(y, m, day, 12, 0, 0);   // 시간 모름 → 정오 기준
   }
@@ -1581,7 +1618,11 @@ const opts = (a, b, sfx, sel) => Array.from({length: b - a + 1}, (_, i) => a + i
 document.querySelectorAll('.selY').forEach(e => e.innerHTML = opts(1920, 2026, '년', 1990));
 document.querySelectorAll('.selM').forEach(e => e.innerHTML = opts(1, 12, '월', 1));
 document.querySelectorAll('.selD').forEach(e => e.innerHTML = opts(1, 31, '일', 1));
-document.querySelectorAll('.place').forEach(sel => sel.innerHTML = PLACES.map((p, i) => `<option value="${i}">${p[0]}</option>`).join(''));
+document.querySelectorAll('.place').forEach(sel => sel.innerHTML = PLACE_GROUPS.map(([g, list]) =>
+  `<optgroup label="${g}">` + list.map(([c]) => {
+    const key = (g === '특별·광역시' || g === '기타') ? c : `${g} ${c}`;
+    return `<option value="${key}">${key}</option>`;
+  }).join('') + '</optgroup>').join(''));
 [['noTime', 'btime'], ['pNoTime', 'pBtime']].forEach(([c, t]) => $(c).addEventListener('change', () => $(t).disabled = $(c).checked));
 document.querySelectorAll('input[name=pcal]').forEach(r => r.addEventListener('change', () => {
   $('pLeapWrap').classList.toggle('hidden', pick('pcal') !== 'lunar');
@@ -1608,7 +1649,7 @@ function unpackInput(str) {
   const [name, date, t, cal, leap, gender, place] = str.split('|');
   // 예전 링크(시진 숫자)는 그 시진의 가운데 시각으로 바꿈
   const time = !t ? '' : t.includes(':') ? t : String(Number(t)).padStart(2, '0') + ':30';
-  return {name, date, time, place: Number(place) || 0, isLunar: cal === 'l', leap: leap === '1', gender: gender === 'F' ? 'F' : 'M'};
+  return {name, date, time, place: placeKey(place), isLunar: cal === 'l', leap: leap === '1', gender: gender === 'F' ? 'F' : 'M'};
 }
 function shareUrl(withPartner) {
   const u = new URL(SITE_URL);
